@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đoán Chữ Live</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#f0457f;--g:#1fa65a;--b:#1d4ed8;--y:#f7a90d;--x:#9aa3b5}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Baloo 2',system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;justify-content:center;color:#1b1b2f;background:linear-gradient(#e6e1ec 0,#fff 45%,#f2d6e2 100%)}
+#app{width:100%;max-width:540px;height:100%;padding:14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.top{display:flex;align-items:center;gap:10px}
+h1{font-size:32px;font-weight:800;color:var(--pink);flex:1}
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:#fff8;font-size:20px;cursor:pointer}
+.stats{display:flex;justify-content:space-between;font-weight:700;font-size:20px;color:#555}
+.stats b{color:var(--pink)}
+#st{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;padding-right:8px}
+.stats{gap:6px;align-items:center;white-space:nowrap}
+.ov select{border:2px solid #f7c3d5;border-radius:12px;padding:8px;font:inherit;width:100%}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-weight:700;font-size:15px;color:#d01d4f}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.card{background:#fffd;border:2px solid #f7c3d5;border-radius:26px;padding:16px 12px 10px;box-shadow:0 6px 24px #f0457f1f}
+.board{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;row-gap:8px}
+.word{display:flex;gap:5px}.sp{width:18px}
+.box{width:44px;height:52px;border:2.5px solid var(--pink);border-radius:10px;display:grid;place-items:center;font-size:28px;font-weight:800;background:#fff}
+.box.on{background:var(--g);border-color:var(--g);color:#fff}
+.bar{height:8px;border-radius:8px;background:#fbd9e5;margin:12px 4px 8px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--pink);transition:width .25s linear}
+.lv{display:flex;justify-content:center;align-items:center;gap:8px;font-size:22px;font-weight:800}
+.lv i{width:22px;height:22px;border-radius:50%;border:2px solid #aaa;background:#fff}
+.lv i.on:nth-of-type(1){background:var(--g);border-color:var(--g)}
+.lv i.on:nth-of-type(2){background:var(--b);border-color:var(--b)}
+.lv i.on:nth-of-type(3){background:var(--y);border-color:var(--y)}
+#rows{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;background:#fff9;border-radius:14px;padding:4px 8px;animation:in .12s}
+@keyframes in{from{transform:translateY(-10px);opacity:0}}
+.nm{width:34%;font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tiles{display:flex;gap:4px}.tiles .sp{width:12px}
+.t{width:34px;height:38px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px}
+.green{background:var(--g)}.blue{background:var(--b)}.yellow{background:var(--y)}.gray{background:var(--x)}
+.fill{flex:1}
+.bottom{display:flex;gap:8px;align-items:flex-end}
+#lb{width:48%;background:#fffc;border-radius:14px;padding:6px 10px;font-weight:700;font-size:16px}
+#lb h4{font-size:14px;color:#c58a00}
+#lb div{display:flex;justify-content:space-between;white-space:nowrap;overflow:hidden}
+#toasts{flex:1;display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-weight:700;font-size:15px}
+#toasts span{background:#0007;color:#fff;border-radius:14px;padding:3px 10px;animation:in .12s}
+.inp{display:flex;gap:8px}
+.inp input{flex:1;border:0;border-radius:24px;padding:10px 16px;font:inherit;background:#e9dfe6}
+.ov{position:absolute;inset:0;background:#fffe;display:grid;place-items:center;z-index:9}
+.ov>div{background:#fff;border-radius:22px;padding:22px;width:88%;box-shadow:0 8px 30px #0003;display:flex;flex-direction:column;gap:10px}
+.ov input[type=text],.ov input[type=number]{border:2px solid #f7c3d5;border-radius:12px;padding:8px;font:inherit;width:100%}
+.ov label{font-weight:700}
+.btn{border:0;border-radius:14px;background:var(--pink);color:#fff;padding:10px;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.hide{display:none!important}
+.legend{font-size:13px;line-height:1.2}
+.box{width:var(--b,44px);height:calc(var(--b,44px)*1.18);font-size:calc(var(--b,44px)*.64)}
+.t{width:var(--t,34px);height:calc(var(--t,34px)*1.12);font-size:calc(var(--t,34px)*.6)}
+#win{text-align:center;background:linear-gradient(90deg,#f0457f,#ff9a3c);color:#fff;border-radius:20px;padding:10px 14px;font-weight:700;font-size:18px;animation:in .15s}
+#win .wn{font-size:28px;font-weight:800}#win small{display:block;opacity:.9;font-size:15px}
+.gb{padding:8px 20px;font-size:17px;border-radius:24px}
+</style></head><body>
+<div id="app">
+  <div class="top"><h1>🎁 Đoán Chữ Live</h1><span id="rn">1</span>
+    <button class="ib" id="sk" title="Bỏ qua câu này">⏭</button><button class="ib" id="pz">⏸</button><button class="ib" id="gear">⚙️</button></div>
+  <div class="stats"><span id="st">⏳ Chưa kết nối TikTok</span><span>📚 <b id="gc">0</b></span><span>⏱ <b id="sess">1:30:00</b></span></div>
+  <div class="legend">
+    <span><i style="background:var(--g)"></i>đúng chữ, đúng dấu, đúng vị trí</span>
+    <span><i style="background:var(--y)"></i>đúng chữ, đúng dấu, sai vị trí</span>
+    <span><i style="background:var(--b)"></i>đúng chữ, đúng vị trí, sai dấu</span>
+    <span><i style="background:var(--x)"></i>không có trong đáp án</span></div>
+  <div class="card"><div class="board" id="board"></div></div>
+  <div id="win" class="hide"></div>
+  <div id="rows"></div><div class="fill"></div>
+  <div class="bottom"><div id="lb"></div><div id="toasts"></div></div>
+  <div class="inp"><input id="ti" placeholder="Nhập đáp án để đoán thử..." autocomplete="off"><button class="btn gb" id="gbtn">Đoán</button><button class="ib" id="rtest" title="Giả lập tặng hoa">🌹</button><button class="ib" id="gtest" title="Giả lập tặng quà">🎁</button></div>
+
+  <div class="ov" id="start"><div><h2 style="color:var(--pink)">Đoán Chữ Live</h2>
+    <p>Nhập tên TikTok đang LIVE rồi bấm Bắt đầu (bấm để trình duyệt cho phép phát giọng nói).</p>
+    <input type="text" id="u" placeholder="ID TikTok sau dấu @ (hoặc dán link)">
+    <input type="text" id="k" placeholder="API key Euler Stream (bỏ trống nếu đã điền trong config.json)">
+    <button class="btn" id="go">▶ Bắt đầu</button></div></div>
+
+  <div class="ov hide" id="set"><div><h3>Cài đặt</h3>
+    <label>Tên TikTok<input type="text" id="s_u"></label>
+    <label>API key Euler Stream<input type="text" id="s_k"></label>
+    <label>Tổng thời gian (phút, áp dụng khi bấm Bắt đầu)<input type="number" id="s_t" min="5" max="600"></label>
+    <label>Quy đổi: 1 xu = cộng (phút) — hoa hồng 1 xu, quà khác tính theo xu<input type="number" id="s_p" min="1" max="60"></label>
+    <label>Giọng đọc (nữ)<select id="s_vn"></select></label>
+    <label><input type="checkbox" id="s_v"> Bật giọng nói</label>
+    <button class="btn" id="save">Lưu & kết nối lại</button></div></div>
+</div>
+<script src="euler-socket.js"></script>
+<script src="words.js"></script>
+<script src="words_extra.js"></script>
+<script src="game.js"></script>
+</body></html>
